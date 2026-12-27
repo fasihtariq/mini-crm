@@ -17,7 +17,9 @@
   </style>
 </head>
 <body>
-  <main>
+  <!-- Hidden until Firebase confirms that the user is logged in -->
+  <main hidden>
+    <p>Logged in as <b id="userEmail"></b> <button type="button" id="logout">Log out</button></p>
     <h1>Mini CRM</h1>
     <p>Fields marked * are required.</p>
 
@@ -68,7 +70,22 @@
     </fieldset>
   </template>
 
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script>
+    // Protected page: visitors who are not logged in go to the login page
+    auth.onAuthStateChanged((user) => {
+      if (!user) {
+        location.replace("login.html");
+        return;
+      }
+      document.getElementById("userEmail").textContent = user.email;
+      document.querySelector("main").hidden = false;
+    });
+
+    document.getElementById("logout").addEventListener("click", () => auth.signOut());
+
     const form = document.getElementById("crmForm");
     const contacts = document.getElementById("contacts");
 

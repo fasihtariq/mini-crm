@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Verdana, sans-serif; background: #eef2f6; color: #1c2b3a; margin: 0; padding: 16px; }
+    main { max-width: 480px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; }
+    label { display: block; margin-top: 12px; }
+    input { display: block; width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #8796a8; border-radius: 6px; }
+    input:user-invalid { border-color: #c0262d; background: #fff0f0; }
+    button { padding: 11px 16px; margin-top: 14px; border: 0; border-radius: 6px; background: #1d5f8a; color: white; font-size: 16px; }
+    fieldset { margin-top: 14px; border: 1px solid #8796a8; border-radius: 8px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main hidden>
+    <h1>Mini CRM Login</h1>
+    <form id="loginForm" novalidate>
+      <label>Email address
+        <input type="email" id="email">
+      </label>
+      <label>Password (at least 6 characters)
+        <input type="password" id="password">
+      </label>
+      <button type="submit" value="login">Log in</button>
+      <button type="submit" value="register">Register</button>
+    </form>
+    <p id="error" role="alert" style="color:#c0262d"></p>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    const error = document.getElementById("error");
+
+    // Friendly text for the common Firebase errors
+    const messages = {
+      "auth/email-already-in-use": "This email is already registered. Press Log in.",
+      "auth/invalid-credential": "Wrong email or password.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/weak-password": "Please choose a stronger password.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/network-request-failed": "No internet connection.",
+      "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase."
+    };
+
+    // Logged-in users go straight to the CRM
+    auth.onAuthStateChanged((user) => {
+      if (user) location.replace("index.html");
+      else document.querySelector("main").hidden = false;
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      // Validation
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        error.textContent = "Please enter a valid email address.";
+        return;
+      }
+      if (password.length < 6) {
+        error.textContent = "The password needs at least 6 characters.";
+        return;
+      }
+      error.textContent = "";
+
+      try {
+        // Which button was pressed?
+        if (event.submitter && event.submitter.value === "register") {
+          await auth.createUserWithEmailAndPassword(email, password);
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+        }
+      } catch (problem) {
+        error.textContent = messages[problem.code] || "Something went wrong: " + problem.code;
+      }
+    });
+  </script>
+</body>
+</html>
