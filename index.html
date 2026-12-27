@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Verdana, sans-serif; background: #eef2f6; color: #1c2b3a; margin: 0; padding: 16px; }
+    main { max-width: 480px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; }
+    label { display: block; margin-top: 12px; }
+    input { display: block; width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #8796a8; border-radius: 6px; }
+    input:user-invalid { border-color: #c0262d; background: #fff0f0; }
+    button { padding: 11px 16px; margin-top: 14px; border: 0; border-radius: 6px; background: #1d5f8a; color: white; font-size: 16px; }
+    fieldset { margin-top: 14px; border: 1px solid #8796a8; border-radius: 8px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mini CRM</h1>
+    <p>Fields marked * are required.</p>
+
+    <form id="crmForm">
+      <label>Company name *
+        <input name="companyName" required minlength="2" maxlength="30"
+               pattern=".*\S.*\S.*" title="2 to 30 characters">
+      </label>
+      <label>Company code
+        <input name="companyCode" inputmode="numeric" pattern="[0-9]+" title="Numbers only">
+      </label>
+      <label>VAT registration code
+        <input name="vatCode" pattern="(LT)?[0-9]+" title="Numbers, or LT followed by numbers">
+      </label>
+      <label>Address
+        <input name="address">
+      </label>
+      <label>Email address *
+        <input type="email" name="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Example: info@company.lt">
+      </label>
+      <label>Phone number
+        <input type="tel" name="phone" placeholder="+37065312345"
+               pattern="\+[0-9]{9,11}" title="+ and then 9 to 11 numbers">
+      </label>
+
+      <h2>Contacts</h2>
+      <div id="contacts"></div>
+      <button type="button" id="addContact">+ Add contact</button>
+      <button type="submit">Register</button>
+    </form>
+
+    <p id="message"></p>
+    <pre id="output"></pre>
+  </main>
+
+  <!-- One empty contact, copied each time "Add contact" is pressed -->
+  <template id="contactTemplate">
+    <fieldset class="contact">
+      <legend>Contact</legend>
+      <label>First name * <input class="firstName" required></label>
+      <label>Last name * <input class="lastName" required></label>
+      <label>Position <input class="position"></label>
+      <label>Phone number
+        <input type="tel" class="contactPhone" placeholder="+37065312345"
+               pattern="\+[0-9]{9,11}" title="+ and then 9 to 11 numbers">
+      </label>
+      <button type="button" class="remove">Remove contact</button>
+    </fieldset>
+  </template>
+
+  <script>
+    const form = document.getElementById("crmForm");
+    const contacts = document.getElementById("contacts");
+
+    function addContact() {
+      const template = document.getElementById("contactTemplate");
+      const contact = template.content.firstElementChild.cloneNode(true);
+      contact.querySelector(".remove").addEventListener("click", () => contact.remove());
+      contacts.append(contact);
+    }
+
+    document.getElementById("addContact").addEventListener("click", addContact);
+
+    // This runs only if every field passes validation
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      // Read the company fields into an object
+      const company = Object.fromEntries(new FormData(form));
+
+      // Make one object for each contact
+      company.contacts = [...contacts.querySelectorAll(".contact")].map((box) => ({
+        firstName: box.querySelector(".firstName").value,
+        lastName: box.querySelector(".lastName").value,
+        position: box.querySelector(".position").value,
+        phone: box.querySelector(".contactPhone").value
+      }));
+
+      console.log(company);
+
+      // Also shown on the page, because phones have no easy console
+      document.getElementById("message").textContent = "Registered! Data sent to the console:";
+      document.getElementById("output").textContent = JSON.stringify(company, null, 2);
+    });
+
+    addContact(); // start with one contact
+  </script>
+</body>
+</html>
